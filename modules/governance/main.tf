@@ -94,7 +94,7 @@ resource "terraform_data" "policy_exemption_subscription_guard" {
 
   lifecycle {
     precondition {
-      condition     = lower(trimprefix(replace(split("/providers/", each.value.assignment_id)[0], "/subscriptions/", ""), "/")) == lower(var.subscription_guid)
+      condition     = lower(split("/", each.value.assignment_id)[2]) == lower(var.subscription_guid)
       error_message = "Each policy exemption assignment_id must reference a policy assignment in the same subscription as the module."
     }
   }
