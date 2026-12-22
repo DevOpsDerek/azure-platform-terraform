@@ -113,14 +113,14 @@ run "rejects_an_api_open_to_the_internet" {
     sku_tier                   = "Cheap"
     authorized_ip_ranges       = ["0.0.0.0/0"]
     admin_group_object_ids     = []
-    node_subnet_id             = "unused"
+    node_subnet_id             = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ref-dev/providers/Microsoft.Network/virtualNetworks/vnet-ref-dev/subnets/snet-aks-nodes"
     node_vm_size               = "Standard_D2s_v5"
     zones                      = ["1"]
     system_nodes               = { min = 0, max = 1 }
     app_nodes                  = { min = 3, max = 1 }
     pod_cidr                   = "10.244.0.0/16"
     service_cidr               = "10.240.0.0/16"
-    log_analytics_workspace_id = "unused"
+    log_analytics_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-ref-dev/providers/Microsoft.OperationalInsights/workspaces/log-ref-dev"
   }
 
   expect_failures = [
