@@ -1,117 +1,140 @@
+variable "subscription_id" {
+  description = "Azure subscription to deploy to, as a GUID."
+  type        = string
+
+  validation {
+    condition     = can(regex("^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$", var.subscription_id))
+    error_message = "subscription_id must be a GUID, such as 00000000-0000-0000-0000-000000000000."
+  }
+}
+
 variable "name_prefix" {
-  description = "Short prefix used in resource names."
+  description = "Short prefix for resource names."
   type        = string
   default     = "ref"
+
+  validation {
+    condition     = can(regex("^[a-z][a-z0-9]{1,6}$", var.name_prefix))
+    error_message = "name_prefix must be 2 to 7 lowercase letters or numbers, starting with a letter, so that every resource name fits Azure's limits."
+  }
 }
 
 variable "environment" {
-  description = "Environment identifier (for example: dev, test, prod)."
+  description = "Environment name."
   type        = string
   default     = "dev"
+
+  validation {
+    condition     = contains(["dev", "test", "prod"], var.environment)
+    error_message = "environment must be dev, test or prod."
+  }
 }
 
 variable "location" {
-  description = "Azure region for all deployed resources."
+  description = "Azure region."
   type        = string
-  default     = "eastus"
+  default     = "uksouth"
 }
 
 variable "kubernetes_version" {
-  description = "AKS Kubernetes version."
+  description = "Kubernetes minor version. AKS supports each one for about a year: 1.36 until June 2027."
   type        = string
-  default     = "1.32.9"
+  default     = "1.36"
 }
 
-variable "node_count" {
-  description = "Number of system nodes for the default node pool."
-  type        = number
-  default     = 1
+variable "sku_tier" {
+  description = "AKS tier. Free has no uptime guarantee, so use Standard for production."
+  type        = string
+  default     = "Free"
+}
+
+variable "authorized_ip_ranges" {
+  description = "Address ranges allowed to reach the Kubernetes API and Key Vault, such as your office or home address."
+  type        = list(string)
+}
+
+variable "admin_group_object_ids" {
+  description = "Entra ID groups that administer the cluster. If empty, grant access with Azure role assignments."
+  type        = list(string)
+  default     = []
 }
 
 variable "node_vm_size" {
-  description = "VM SKU for the AKS default node pool."
+  description = "VM size for AKS nodes."
   type        = string
   default     = "Standard_D2s_v5"
 }
 
+variable "zones" {
+  description = "Availability zones for AKS nodes."
+  type        = list(string)
+  default     = ["1", "2", "3"]
+}
+
+variable "system_nodes" {
+  description = "Autoscaling limits for the pool that runs cluster components."
+  type        = object({ min = number, max = number })
+  default     = { min = 1, max = 3 }
+}
+
+variable "app_nodes" {
+  description = "Autoscaling limits for the pool that runs applications."
+  type        = object({ min = number, max = number })
+  default     = { min = 0, max = 3 }
+}
+
 variable "address_space" {
-  description = "Address space for the platform VNet."
+  description = "Address ranges for the virtual network."
   type        = list(string)
   default     = ["10.10.0.0/16"]
 }
 
-variable "aks_subnet_cidr" {
-  description = "Subnet CIDR for AKS nodes."
+variable "node_subnet_cidr" {
+  description = "Address range for AKS nodes."
   type        = string
   default     = "10.10.0.0/24"
 }
 
+variable "pod_cidr" {
+  description = "Overlay address range for pods. It must not overlap the virtual network."
+  type        = string
+  default     = "10.244.0.0/16"
+}
+
 variable "service_cidr" {
-  description = "CIDR used by Kubernetes services inside the AKS cluster."
+  description = "Address range for Kubernetes services. It must not overlap the virtual network or the pods."
   type        = string
   default     = "10.240.0.0/16"
 }
 
-variable "dns_service_ip" {
-  description = "IP address used by the Kubernetes DNS service (must be inside service_cidr)."
-  type        = string
-  default     = "10.240.0.10"
+variable "log_daily_quota_gb" {
+  description = "Most log data to accept each day, which caps the logging bill."
+  type        = number
+  default     = 1
 }
 
-variable "authorized_ip_ranges" {
-  description = "Allowed CIDR ranges for AKS API server access (replace the default placeholder CIDR before deployment)."
-  type        = list(string)
-  default     = ["198.51.100.10/32"]
+variable "key_vault_purge_protection" {
+  description = "Keep on for anything real. Turn off only for a short-lived test you want to delete completely."
+  type        = bool
+  default     = true
 }
 
 variable "tags" {
-  description = "Tags applied to all resources. The module always applies baseline environment, managed_by, owner, and costcenter tags; set matching keys here to override the default owner/costcenter values."
+  description = "Extra tags. Set owner and costcenter here to replace the defaults."
   type        = map(string)
   default     = {}
 }
 
-variable "subscription_id" {
-  description = "Optional Azure subscription override for governance policy assignments and exemptions. Accepts either a bare subscription GUID or `/subscriptions/<guid>`."
-  type        = string
-  default     = null
-  nullable    = true
-
-  validation {
-    condition = var.subscription_id == null || alltrue([
-      for exemption in values(var.policy_exemptions) :
-      lower(trimprefix(replace(split("/providers/", exemption.assignment_id)[0], "/subscriptions/", ""), "/")) == lower(replace(var.subscription_id, "/subscriptions/", ""))
-    ])
-    error_message = "Each policy exemption assignment_id must reference the same subscription as subscription_id."
-  }
-}
-
 variable "required_tags" {
-  description = "Tag keys that every resource must include."
+  description = "Tags that Azure Policy checks for across the subscription."
   type        = set(string)
   default     = ["owner", "costcenter"]
-
-  validation {
-    condition     = contains(var.required_tags, "owner") && contains(var.required_tags, "costcenter")
-    error_message = "required_tags must include both 'owner' and 'costcenter' to maintain the platform metadata baseline."
-  }
-
-  validation {
-    condition = alltrue([
-      for tag in var.required_tags : can(regex("^[a-z0-9-]+$", tag))
-    ])
-    error_message = "Each required_tags value must use lowercase letters, numbers, and hyphens only."
-  }
 }
 
 variable "enforcement_mode" {
-  description = "Policy assignment enforcement mode: Default (enforced) or DoNotEnforce (evaluate only)."
+  description = "DoNotEnforce reports problems. Default blocks them, for every resource in the subscription, so review the report first."
   type        = string
-  default     = "Default"
-
-  validation {
-    condition     = contains(["Default", "DoNotEnforce"], var.enforcement_mode)
-    error_message = "enforcement_mode must be 'Default' or 'DoNotEnforce'."
-  }
+  default     = "DoNotEnforce"
 }
 
 variable "policy_exemptions" {
@@ -125,39 +148,4 @@ variable "policy_exemptions" {
     expires_on    = string
   }))
   default = {}
-
-  validation {
-    condition = alltrue([
-      for exemption in values(var.policy_exemptions) :
-      can(regex("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$", exemption.expires_on)) &&
-      can(timecmp(exemption.expires_on, exemption.expires_on))
-    ])
-    error_message = "Each policy exemption must include a valid RFC3339 UTC expires_on value (YYYY-MM-DDTHH:MM:SSZ)."
-  }
-
-  validation {
-    condition = alltrue([
-      for exemption in values(var.policy_exemptions) :
-      length(trimspace(exemption.requested_by)) > 0 &&
-      length(trimspace(exemption.review_by)) > 0 &&
-      length(trimspace(exemption.justification)) > 0
-    ])
-    error_message = "Each policy exemption must include non-empty requested_by, justification, and review_by values."
-  }
-
-  validation {
-    condition = alltrue([
-      for key in keys(var.policy_exemptions) : can(regex("^[a-z0-9-]+$", key))
-    ])
-    error_message = "Each policy_exemptions key must use lowercase letters, numbers, and hyphens only."
-  }
-
-  validation {
-    condition = alltrue([
-      for exemption in values(var.policy_exemptions) :
-      can(regex("^/subscriptions/[^/]+/providers/Microsoft.Authorization/policyAssignments/[^/]+$", exemption.assignment_id))
-    ])
-    error_message = "Each policy exemption assignment_id must reference a subscription policy assignment ID."
-  }
-
 }

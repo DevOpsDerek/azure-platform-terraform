@@ -14,6 +14,12 @@ resource "azurerm_storage_account" "exercise" {
   allow_nested_items_to_be_public = false
   shared_access_key_enabled       = false
 
+  # Nothing reads or writes data here, so only Azure's own services can reach it.
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["AzureServices"]
+  }
+
   tags = {
     owner           = "BG-014 exercise owner"
     costcenter      = "training"

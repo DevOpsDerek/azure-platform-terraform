@@ -1,7 +1,7 @@
 # ADR 0001: AKS reference unresolved design decisions
 
 ## Status
-Proposed
+Replaced by [ADR 0003](0003-aks-baseline.md), which answers each question.
 
 ## Context
 This repository intentionally ships a minimal AKS reference baseline. Several production-shaping choices remain open and require environment-owner approval.

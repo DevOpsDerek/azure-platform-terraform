@@ -53,7 +53,7 @@ jobs:
       TF_VAR_run_attempt: ${{ github.run_attempt }}
     steps:
       - name: Checkout
-        uses: actions/checkout@692973e3d937129bcbf40652eb9f2f61becf3332
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Generate globally unique storage account name
         run: |
@@ -62,9 +62,9 @@ jobs:
           echo "TF_VAR_storage_account_name=bg${suffix}" >> "${GITHUB_ENV}"
 
       - name: Setup Terraform
-        uses: hashicorp/setup-terraform@b9cd54a3c349d3f38e8881555d616ced269862dd
+        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
         with:
-          terraform_version: 1.9.8
+          terraform_version: 1.15.6
 
       - name: Validate owner-configured prerequisites
         env:
@@ -99,7 +99,7 @@ jobs:
 
       - name: Azure login using GitHub OIDC
         id: azure-login
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
+        uses: azure/login@dd104cccd42cbd608de2c6d3d0c5822097a29b4e # v3.1.1
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}

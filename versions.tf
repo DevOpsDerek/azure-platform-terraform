@@ -1,20 +1,15 @@
 terraform {
-  required_version = "= 1.9.8"
+  required_version = ">= 1.12.0, < 2.0.0"
 
   required_providers {
     azurerm = {
       source  = "hashicorp/azurerm"
-      version = "= 4.44.0"
+      version = "~> 4.40"
     }
   }
 }
 
 provider "azurerm" {
   features {}
-}
-
-provider "azurerm" {
-  alias = "governance"
-  features {}
-  subscription_id = var.subscription_id == null ? null : replace(var.subscription_id, "/subscriptions/", "")
+  subscription_id = var.subscription_id
 }

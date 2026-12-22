@@ -1,4 +1,7 @@
 .terraform/
 tfplan
-tests/**/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+modules/**/.terraform.lock.hcl
 .github/aw/imports/

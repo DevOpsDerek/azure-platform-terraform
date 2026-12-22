@@ -18,7 +18,7 @@ We define and assign a deliberately small set of custom Azure Policies at subscr
 Assignments are created with configurable enforcement mode:
 
 - `Default`: deny is enforced.
-- `DoNotEnforce`: policy compliance is evaluated, but deny is not enforced.
+- `DoNotEnforce`: policy compliance is evaluated, but deny is not enforced. This is the default, because these policies cover the whole subscription and could block resources that other projects create.
 
 ## Exception model
 
@@ -49,7 +49,7 @@ Testing includes:
 - standard Terraform validation
 - negative validation examples that fail when required baseline metadata tags are weakened or exemption expiry format is invalid
 
-The negative test is executed by `tests/validate_non_compliant.sh` and intended for pre-merge CI checks.
+The tests in `modules/governance/tests` break one rule at a time and expect each to be rejected. They run on every pull request.
 
 ## Consequences
 
