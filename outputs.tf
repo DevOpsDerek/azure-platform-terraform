@@ -1,19 +1,29 @@
 output "resource_group_name" {
-  description = "Name of the platform resource group."
+  description = "Resource group that holds the platform."
   value       = azurerm_resource_group.platform.name
 }
 
 output "aks_cluster_name" {
-  description = "Name of the AKS cluster."
-  value       = azurerm_kubernetes_cluster.platform.name
+  description = "AKS cluster name."
+  value       = module.aks.name
 }
 
 output "aks_node_resource_group" {
-  description = "AKS-managed node resource group."
-  value       = azurerm_kubernetes_cluster.platform.node_resource_group
+  description = "Resource group that AKS manages for its nodes."
+  value       = module.aks.node_resource_group
+}
+
+output "aks_oidc_issuer_url" {
+  description = "Issuer to trust when giving a workload its own Azure identity."
+  value       = module.aks.oidc_issuer_url
+}
+
+output "key_vault_name" {
+  description = "Key Vault for application secrets."
+  value       = module.key_vault.name
 }
 
 output "policy_assignment_ids" {
-  description = "Policy assignment IDs that can be used when creating policy exemptions."
-  value       = local.policy_assignment_ids
+  description = "Policy assignment IDs, for use in exemptions."
+  value       = module.governance.policy_assignment_ids
 }
