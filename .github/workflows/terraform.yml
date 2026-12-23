@@ -16,7 +16,7 @@ concurrency:
 jobs:
   terraform:
     name: Terraform
-    uses: DevOpsDerek/workflows/.github/workflows/terraform-checks.yml@4129127596b5214154445017f398f0bae96ff173
+    uses: DevOpsDerek/workflows/.github/workflows/terraform-checks.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
     with:
       roots: |
         .
@@ -37,13 +37,13 @@ jobs:
 
   workflows:
     name: Workflows
-    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@4129127596b5214154445017f398f0bae96ff173
+    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
     with:
       gh-aw-version: v0.89.21
       workflows-directory: .github/workflows
 
   docs:
     name: Links
-    uses: DevOpsDerek/workflows/.github/workflows/markdown-link-check.yml@4129127596b5214154445017f398f0bae96ff173
+    uses: DevOpsDerek/workflows/.github/workflows/markdown-link-check.yml@7066eb0d4f430f28f0fe161462e73f8fd36234a7 # v1.1.0
     with:
       python-version: 3.13.18
