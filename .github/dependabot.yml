@@ -20,4 +20,4 @@ updates:
     ignore:
       # Major versions are upgraded on purpose.
       - dependency-name: hashicorp/azurerm
-        update-types: ["version-update:semver-major"]
+        versions: [">= 5"]
