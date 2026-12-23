@@ -57,6 +57,8 @@ terraform test
 
 The tests use a mocked Azure provider. They check that the secure defaults are in place, and that unsafe settings are refused, such as opening the API to the internet.
 
+Pull requests run the same tests with formatting, TFLint and a security scan, through my [shared Terraform workflow](https://github.com/DevOpsDerek/workflows/blob/main/docs/catalog.md#check-terraform). Three optional [agent workflows](.github/workflows) can comment on the risk in a change or a dependency update, or explain a failed build. They are off by default and cannot change anything.
+
 ## Deploy it
 
 This creates resources that cost money. The main cost is the node that always runs. Delete everything when you finish.
