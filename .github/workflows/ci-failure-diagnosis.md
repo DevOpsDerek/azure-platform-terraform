@@ -17,7 +17,7 @@ engine: copilot
 timeout-minutes: 15
 inlined-imports: true
 imports:
-  - DevOpsDerek/workflows/.github/workflows/shared/agentic/ci-failure-diagnosis.md@dac4b81c298cb3ea6821ea312efa5375f42d5ccb
+  - DevOpsDerek/workflows/.github/workflows/shared/agentic/ci-failure-diagnosis.md@4129127596b5214154445017f398f0bae96ff173
 tools:
   github:
     read-only: true

@@ -13,74 +13,17 @@ concurrency:
   group: terraform-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  TERRAFORM_VERSION: 1.15.6
-
 jobs:
-  validate:
-    name: Format and validate
-    uses: DevOpsDerek/workflows/.github/workflows/lint-terraform.yml@30f86d7d8536364b0a31de4bc66214b39e8785bb
+  terraform:
+    name: Terraform
+    uses: DevOpsDerek/workflows/.github/workflows/terraform-checks.yml@4129127596b5214154445017f398f0bae96ff173
     with:
-      terraform-version: 1.15.6
-      working-directory: .
-
-  test:
-    name: Tests with a mocked Azure provider
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: ${{ env.TERRAFORM_VERSION }}
-          terraform_wrapper: false
-
-      - name: Test the platform
-        run: |
-          terraform init -backend=false -input=false -lockfile=readonly
-          terraform test
-
-      - name: Test the governance module
-        run: |
-          cp .terraform.lock.hcl modules/governance/
-          terraform -chdir=modules/governance init -backend=false -input=false
-          terraform -chdir=modules/governance test
-
-  lint:
-    name: TFLint
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup TFLint
-        uses: terraform-linters/setup-tflint@6ffdbaa3be476b3431f7275c26966ef32ff60337 # v6.3.2
-        with:
-          tflint_version: v0.66.0
-
-      - name: Lint every module
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: |
-          tflint --init
-          tflint --recursive --config "${GITHUB_WORKSPACE}/.tflint.hcl"
-
-  security:
-    name: Trivy
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Fail on HIGH or CRITICAL misconfiguration
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          scan-type: config
-          scan-ref: .
-          exit-code: "1"
-          severity: HIGH,CRITICAL
+      roots: |
+        .
+        exercises/azure-deployment
+      test-directories: |
+        .
+        modules/governance
 
   exercise:
     name: Deployment exercise safeguards
@@ -89,28 +32,18 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup Terraform
-        uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with:
-          terraform_version: ${{ env.TERRAFORM_VERSION }}
-
       - name: Check the safeguards are in place
         run: bash ./tests/validate_azure_deployment_exercise.sh
 
-      - name: Validate
-        run: |
-          terraform -chdir=exercises/azure-deployment init -backend=false -input=false -lockfile=readonly
-          terraform -chdir=exercises/azure-deployment validate
-
   workflows:
     name: Workflows
-    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@dac4b81c298cb3ea6821ea312efa5375f42d5ccb
+    uses: DevOpsDerek/workflows/.github/workflows/validate-agentic-workflows.yml@4129127596b5214154445017f398f0bae96ff173
     with:
       gh-aw-version: v0.89.21
       workflows-directory: .github/workflows
 
   docs:
     name: Links
-    uses: DevOpsDerek/workflows/.github/workflows/markdown-link-check.yml@5e29125964c71003ceccef9c500bec4ec52b8be1
+    uses: DevOpsDerek/workflows/.github/workflows/markdown-link-check.yml@4129127596b5214154445017f398f0bae96ff173
     with:
       python-version: 3.13.18
